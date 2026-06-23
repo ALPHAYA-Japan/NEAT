@@ -1,0 +1,19 @@
+# Core
+numpy>=1.24
+jax>=0.4.0
+jaxlib>=0.4.0
+
+# Environment
+gym==0.26.2
+slimevolleygym
+
+# Visualization
+networkx>=3.0
+matplotlib>=3.7
+imageio>=2.31
+imageio-ffmpeg>=0.4
+
+# Rendering
+pygame>=2.5
+pyglet==1.5.27
+opencv-python>=4.8
