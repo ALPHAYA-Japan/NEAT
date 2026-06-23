@@ -59,6 +59,9 @@ import os
 import pickle
 import sys
 
+# Add parent directory to sys.path for imports (tools/ is a subdirectory)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 # Suppress SDL display errors in headless environments before any gym import
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
@@ -115,6 +118,27 @@ def _print_genome_info(genome) -> None:
         print(f"  Activations  : {counts}")
 
 
+def _upscale_frame(frame, scale: int):
+    """
+    Upscale a frame using high-quality cubic interpolation.
+    Falls back to nearest-neighbor if PIL not available.
+    """
+    if scale <= 1:
+        return frame
+    try:
+        from PIL import Image
+        import numpy as np
+        # Convert to PIL, upscale with LANCZOS (high-quality), convert back
+        h, w = frame.shape[:2]
+        img = Image.fromarray(frame)
+        img = img.resize((w * scale, h * scale), Image.Resampling.LANCZOS)
+        return np.array(img)
+    except ImportError:
+        # Fallback: nearest-neighbor with numpy
+        import numpy as np
+        return np.repeat(np.repeat(frame, scale, axis=0), scale, axis=1)
+
+
 def _save_gif(frames: list, output_path: str, fps: int = 30, scale: int = 1) -> None:
     if not frames:
         print("\nNo frames captured — GIF not saved.")
@@ -131,7 +155,7 @@ def _save_gif(frames: list, output_path: str, fps: int = 30, scale: int = 1) -> 
         import numpy as np
         with imageio.get_writer(output_path, fps=fps) as writer:
             for f in frames:
-                writer.append_data(np.repeat(np.repeat(f, scale, axis=0), scale, axis=1))
+                writer.append_data(_upscale_frame(f, scale))
     else:
         imageio.mimsave(output_path, frames, fps=fps)
     print(f"GIF saved → {output_path}  ({len(frames)} frames @ {fps} fps, {scale}x scale)")
@@ -531,7 +555,9 @@ def evaluate(
         if env_type == "xor":
             _gif_xor(genome, config, output_path)
         elif env_type in ("cartpole", "lunarlander", "bipedal", "pong_ram", "pong_features"):
-            _gif_gym(genome, config, env_type, output_path, n_episodes, scale=scale if scale is not None else 1)
+            # Pong-RAM/features are very small (160×210) — use larger default scale
+            default_pong_scale = 6 if env_type in ("pong_ram", "pong_features") else 1
+            _gif_gym(genome, config, env_type, output_path, n_episodes, scale=scale if scale is not None else default_pong_scale)
         elif env_type == "volleyball_survival":
             _gif_volleyball_survival(genome, config, output_path, n_episodes, scale=scale if scale is not None else 1)
         elif env_type == "volleyball":

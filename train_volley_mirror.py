@@ -11,9 +11,7 @@ from __future__ import annotations
 
 import argparse
 import os
-import pickle
 import time
-from typing import List, Optional, Tuple
 
 import numpy as np
 
@@ -21,13 +19,11 @@ from envs.slimevolley_wrapper import SlimeVolleyWrapper
 from neat.config import NEATConfig
 from neat.population import Population
 from neat.parallel_eval import parallel_evaluate_gym
-from neat.population import Population
 
 # --- Moving VolleyMirrorWrapper to top level for multiprocessing compatibility ---
 
 class VolleyMirrorWrapper:
     def __init__(self):
-        from envs.slimevolley_wrapper import SlimeVolleyWrapper
         self.wrapper = SlimeVolleyWrapper()
         self.env = self.wrapper.env # The underlying gym.Env
 

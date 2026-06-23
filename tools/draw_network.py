@@ -25,7 +25,11 @@ from __future__ import annotations
 import argparse
 import os
 import pickle
+import sys
 from typing import Optional
+
+# Add parent directory to sys.path for imports (tools/ is a subdirectory)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import matplotlib
 matplotlib.use("Agg")   # headless-safe default; overridden below if interactive
