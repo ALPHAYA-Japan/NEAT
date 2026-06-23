@@ -23,16 +23,16 @@ python train.py xor
 python train.py cartpole --workers 6
 
 # Train on volleyball (hours)
-python train_volley.py builtin --workers 8 --gens 500 --shaping-weight 3.0
+python custom_training/train_volley.py builtin --workers 8 --gens 500 --shaping-weight 3.0
 
 # Evaluate checkpoint
-python draw_evaluation.py results/checkpoints/*/best_*.pkl --gif results/evaluation/*.gif
+python tools/draw_evaluation.py results/checkpoints/*/best_*.pkl --gif results/evaluation/*.gif
 
 # Visualize network
-python draw_network.py results/checkpoints/*/best_*.pkl --engine graphviz
+python tools/draw_network.py results/checkpoints/*/best_*.pkl --engine graphviz
 
 # Plot training curves
-python draw_stats.py results/checkpoints/*/best_*.pkl
+python tools/draw_stats.py results/checkpoints/*/best_*.pkl
 ```
 
 ---
@@ -103,6 +103,7 @@ AutoROM --accept-license
 
 python train.py pong --workers 6
 python train.py pong --features --workers 6  # 5-feature input (faster)
+python tools/draw_evaluation.py results/checkpoints/pong_1/best_pong_gen_*.pkl --gif results/evaluation/pong.gif
 ```
 
 Learn 128-byte Atari RAM from scratch. Adversarial, sparse reward. Closest to volleyball dynamics.
@@ -117,15 +118,15 @@ A very hard task. 12D observations (agent/opponent/ball state), 3-bit MultiBinar
 
 ```bash
 # Phase 1: Learn physics without adversarial pressure
-python train_volley_mirror.py --workers 8 --gens 300
+python custom_training/train_volley_mirror.py --workers 8 --gens 300
 
 # Phase 2: Compete with 60/40 anchor (survival + points)
-python train_volley.py builtin \
+python custom_training/train_volley.py builtin \
   --resume results/checkpoints/volleyball_mirror/mirror_final.pkl \
   --workers 8 --gens 500 --shaping-weight 3.0 --shaping-decay 0.995
 
 # Phase 3: Optional weight fine-tuning
-python finetune.py --resume results/checkpoints/volleyball_hybrid/best_hybrid_gen_0500.pkl \
+python custom_training/finetune.py --resume results/checkpoints/volleyball_hybrid/best_hybrid_gen_0500.pkl \
   --iters 100 --samples 128
 ```
 
@@ -133,12 +134,12 @@ python finetune.py --resume results/checkpoints/volleyball_hybrid/best_hybrid_ge
 
 | Strategy | Command | Purpose |
 |----------|---------|---------|
-| **Survival (Shaping)** | `python train_volley_survival.py` | Pure curriculum, no competition |
-| **Self-Play** | `python train_volley.py selfplay` | Hall-of-fame opponents |
-| **vs Built-in** | `python train_volley.py builtin` | Direct competition |
-| **Echo Proximity** | `python train_volley_echo.py` | 60% survival + 20% proximity + 20% points |
-| **Hybrid 60/40** | `python train_volley_hybrid.py` | Most stable (60% survival + 40% points) |
-| **NES Fine-tune** | `python finetune.py` | Freeze topology, optimize weights |
+| **Survival (Shaping)** | `python custom_training/train_volley_survival.py` | Pure curriculum, no competition |
+| **Self-Play** | `python custom_training/train_volley.py selfplay` | Hall-of-fame opponents |
+| **vs Built-in** | `python custom_training/train_volley.py builtin` | Direct competition |
+| **Echo Proximity** | `python custom_training/train_volley_echo.py` | 60% survival + 20% proximity + 20% points |
+| **Hybrid 60/40** | `python custom_training/train_volley_hybrid.py` | Most stable (60% survival + 40% points) |
+| **NES Fine-tune** | `python custom_training/finetune.py` | Freeze topology, optimize weights |
 
 ---
 
@@ -146,9 +147,9 @@ python finetune.py --resume results/checkpoints/volleyball_hybrid/best_hybrid_ge
 
 | Tool | Purpose | Usage |
 |------|---------|-------|
-| **draw_evaluation.py** | Test checkpoint, record GIF | `python draw_evaluation.py results/checkpoints/*/best_*.pkl --gif results/evaluation/*.gif --outcomes` |
-| **draw_network.py** | Visualize topology | `python draw_network.py results/checkpoints/*/best_*.pkl --engine graphviz --save results/networks/*.png` |
-| **draw_stats.py** | Plot fitness, species, complexity curves | `python draw_stats.py results/checkpoints/*/*.pkl --save results/stats/*.png` |
+| **draw_evaluation.py** | Test checkpoint, record GIF | `python tools/draw_evaluation.py results/checkpoints/*/best_*.pkl --gif results/evaluation/*.gif --outcomes` |
+| **draw_network.py** | Visualize topology | `python tools/draw_network.py results/checkpoints/*/best_*.pkl --engine graphviz --save results/networks/*.png` |
+| **draw_stats.py** | Plot fitness, species, complexity curves | `python tools/draw_stats.py results/checkpoints/*/*.pkl --save results/stats/*.png` |
 
 ### `draw_evaluation.py` Options
 
