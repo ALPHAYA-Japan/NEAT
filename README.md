@@ -22,9 +22,6 @@ python train.py xor
 # Train on CartPole (minutes)
 python train.py cartpole --workers 6
 
-# Train on volleyball (hours)
-python custom_training/train_volley.py builtin --workers 8 --gens 500 --shaping-weight 3.0
-
 # Evaluate checkpoint
 python tools/draw_evaluation.py results/checkpoints/*/best_*.pkl --gif results/evaluation/*.gif
 
@@ -57,6 +54,11 @@ python train.py xor --pop 150 --gens 300 --threshold 3.0
 
 Simplest NEAT benchmark. Solved in ~10–50 generations.
 
+| | |
+|:---:|:---:|
+| <img src="results/networks/xor/network_xor.png" width="340" height="220"/> | <img src="results/evaluation/xor/xor_eval.png" width="340" height="220"/> |
+| Network topology | Truth table evaluation |
+
 ---
 
 ### Problem 2 — CartPole-v1
@@ -67,6 +69,11 @@ python train.py cartpole --workers 6 --resume results/checkpoints/cartpole/cartp
 ```
 
 Balance a pole. Good for tuning `--adaptive-threshold`, `--inject-gens`, `--shaping-decay`.
+
+| | |
+|:---:|:---:|
+| <img src="results/networks/cartpole/network_cartpole.png" width="340" height="220"/> | <img src="results/evaluation/cartpole/cartpole_eval.gif" width="340" height="220"/> |
+| Network topology | Agent balancing |
 
 ---
 
@@ -80,6 +87,11 @@ python train.py lunarlander --workers 6 --gens 500 \
 
 Land a rocket. Requires Box2D: `sudo apt-get install swig libbox2d-dev && pip install box2d-py`
 
+| | |
+|:---:|:---:|
+| <img src="results/networks/lunarlander/network_lunarlander.png" width="340" height="220"/> | <img src="results/evaluation/lunarlander/lunarlander_eval.gif" width="340" height="220"/> |
+| Network topology | Agent landing |
+
 ---
 
 ### Problem 4 — BipedalWalker-v3
@@ -91,6 +103,10 @@ python train.py bipedal --workers 6 --gens 1000 --cmaes --cmaes-interval 10
 
 Walk a biped. Uses continuous `tanh` outputs. Requires Box2D.
 
+| | |
+|:---:|:---:|
+| <img src="results/networks/bipedal/network_bipedal.png" width="340" height="220"/> | <img src="results/evaluation/bipedal/bipedal_eval.gif" width="340" height="220"/> |
+| Network topology | Agent walking |
 ---
 
 ### Problem 5 — Pong-RAM
@@ -108,6 +124,10 @@ python tools/draw_evaluation.py results/checkpoints/pong_1/best_pong_gen_*.pkl -
 
 Learn 128-byte Atari RAM from scratch. Adversarial, sparse reward. Closest to volleyball dynamics.
 
+| | |
+|:---:|:---:|
+| <img src="results/networks/pong/network_pong_ram.png" width="340" height="220"/> | <img src="results/evaluation/pong/pong_ram_eval.gif" width="340" height="220"/> |
+| Network topology | Agent playing |
 ---
 
 ### Problem 6 — SlimeVolley-v0
@@ -117,29 +137,14 @@ A very hard task. 12D observations (agent/opponent/ball state), 3-bit MultiBinar
 #### Recommended Curriculum
 
 ```bash
-# Phase 1: Learn physics without adversarial pressure
-python custom_training/train_volley_mirror.py --workers 8 --gens 300
-
-# Phase 2: Compete with 60/40 anchor (survival + points)
-python custom_training/train_volley.py builtin \
-  --resume results/checkpoints/volleyball_mirror/mirror_final.pkl \
-  --workers 8 --gens 500 --shaping-weight 3.0 --shaping-decay 0.995
-
-# Phase 3: Optional weight fine-tuning
-python custom_training/finetune.py --resume results/checkpoints/volleyball_hybrid/best_hybrid_gen_0500.pkl \
-  --iters 100 --samples 128
+python train_volley_mirror.py --workers 8
 ```
 
-#### Alternative Strategies
+| | |
+|:---:|:---:|
+| <img src="results/networks/volleyball/mirror_gen_1490_0.png" width="340" height="220"/> | <img src="results/evaluation/volleyball/mirror_gen_1490_5_winning.gif" width="340" height="220"/> |
+| Evolved network topology | Agent playing |
 
-| Strategy | Command | Purpose |
-|----------|---------|---------|
-| **Survival (Shaping)** | `python custom_training/train_volley_survival.py` | Pure curriculum, no competition |
-| **Self-Play** | `python custom_training/train_volley.py selfplay` | Hall-of-fame opponents |
-| **vs Built-in** | `python custom_training/train_volley.py builtin` | Direct competition |
-| **Echo Proximity** | `python custom_training/train_volley_echo.py` | 60% survival + 20% proximity + 20% points |
-| **Hybrid 60/40** | `python custom_training/train_volley_hybrid.py` | Most stable (60% survival + 40% points) |
-| **NES Fine-tune** | `python custom_training/finetune.py` | Freeze topology, optimize weights |
 
 ---
 
