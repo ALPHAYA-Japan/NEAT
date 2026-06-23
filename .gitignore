@@ -1,4 +1,5 @@
 docs/
 __pycache__/
 .venv/
+backup/
 NEAT_VOLLEYBALL_REPORT.md
