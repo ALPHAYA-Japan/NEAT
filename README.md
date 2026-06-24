@@ -126,7 +126,7 @@ Learn 128-byte Atari RAM from scratch. Adversarial, sparse reward. Closest to vo
 
 | | |
 |:---:|:---:|
-| <img src="results/networks/pong/network_pong_ram.png" width="340" height="220"/> | <img src="results/evaluation/pong/pong_ram_eval.gif" width="340" height="220"/> |
+| <img src="results/networks/pong/network_pong_ram.png" width="340" height="220"/> | <img src="results/evaluation/pong/pong_ram_gen_2510_0.gif" width="340" height="220"/> |
 | Network topology | Agent playing |
 ---
 
